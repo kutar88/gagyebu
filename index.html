@@ -25,7 +25,7 @@ var head=[].map.call(document.head.querySelectorAll('meta[name],link,title,style
 function show(h){var ym=new Date(Date.now()+9*36e5).toISOString().slice(0,7);
 h=h.replace('__KEY__',function(){return K}).replace('__YM__',function(){return ym}).replace('<style>',function(){return head+'<style>'}).replace('</head>',function(){return '<style>body{padding-top:calc(12px + env(safe-area-inset-top))}</style></head>'});
 document.open();document.write(h);document.close()}
-if(now)show(now);
+if(now)document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){show(now)})});
 ask('ui',[]).then(function(h){if(h===now)return;mem('gb_ui',h);if(!document.querySelector('dialog[open]'))show(h)},function(e){if(!now)msg('열지 못했어요. '+e.message)});
 })();
 </script></body></html>

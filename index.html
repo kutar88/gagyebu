@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>우리집 가계부</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="theme-color" content="#fff6ec" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#241b21" media="(prefers-color-scheme:dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>body{padding-top:calc(12px + env(safe-area-inset-top));font-family:-apple-system,sans-serif;background:#fff6ec;color:#4a3540}#s{text-align:center;padding:60px 20px}@media(prefers-color-scheme:dark){body{background:#241b21;color:#fbeef0}}</style>
+</head><body><p id="s">저금통 여는 중…</p>
+<script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbyPsd7QDct3UdH_yXSvSSFVRZ8-ynoyc9_JUJHQnHbp2JGg70hJT4198IuXmAkujvug/exec';
+function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+var K=(location.hash.match(/k=([0-9a-f]+)/)||[])[1]||mem('gb_k')||'';
+function msg(t){var s=document.getElementById('s');if(s)s.textContent=t}
+if(!K){msg('가계부 주소 전체로 열어 주세요.');return}
+mem('gb_k',K);
+function ask(fn,args){return fetch(API,{method:'POST',body:JSON.stringify({k:K,fn:fn,args:args})}).then(function(r){return r.text()},function(){throw new Error('인터넷 연결을 확인해 주세요.')}).then(function(t){var o;try{o=JSON.parse(t)}catch(e){throw new Error('구글 응답을 읽지 못했어요. 잠시 뒤 다시 해 주세요.')}if(!o.ok)throw new Error(o.e);return o.v})}
+function runner(){var ok=function(){},bad=function(){},r=new Proxy({},{get:function(_,n){
+if(n==='withSuccessHandler')return function(f){ok=f;return r};
+if(n==='withFailureHandler')return function(f){bad=f;return r};
+return function(){var a=[].slice.call(arguments,1),c='gb_d'+a[0];
+if(n==='apiLoad2'){var old=mem(c);if(old)setTimeout(function(){try{ok(JSON.parse(old))}catch(e){}})}
+ask(n,a).then(function(v){if(n==='apiLoad2')mem(c,JSON.stringify(v));ok(v)},bad)}}});return r}
+window.google={script:{get run(){return runner()}}};
+var head=[].map.call(document.head.querySelectorAll('meta[name],link,title,style'),function(x){return x.outerHTML}).join(''),now=mem('gb_ui');
+function show(h){var ym=new Date(Date.now()+9*36e5).toISOString().slice(0,7);
+h=h.replace('__KEY__',function(){return K}).replace('__YM__',function(){return ym}).replace('<style>',function(){return head+'<style>'}).replace('</head>',function(){return '<style>body{padding-top:calc(12px + env(safe-area-inset-top))}</style></head>'});
+document.open();document.write(h);document.close()}
+if(now)show(now);
+ask('ui',[]).then(function(h){if(h===now)return;mem('gb_ui',h);if(!document.querySelector('dialog[open]'))show(h)},function(e){if(!now)msg('열지 못했어요. '+e.message)});
+})();
+</script></body></html>
